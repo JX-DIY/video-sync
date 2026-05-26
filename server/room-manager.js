@@ -1,13 +1,13 @@
-const config = require('./config');
+import config from './config.js';
 
-class RoomManager {
+export class RoomManager {
   constructor() {
     this.rooms = new Map();
     this.clients = new Map();
   }
 
-  createRoom(ws, nickname) {
-    if (this.clients.has(ws)) {
+  createRoom(socket, nickname) {
+    if (this.clients.has(socket)) {
       return { error: { code: 'ALREADY_IN_ROOM', message: 'Already in a room' } };
     }
     if (this.rooms.size >= config.maxRooms) {
@@ -29,7 +29,7 @@ class RoomManager {
     room.members.set(memberId, member);
 
     this.rooms.set(roomCode, room);
-    this.clients.set(ws, { roomCode, memberId });
+    this.clients.set(socket, { roomCode, memberId });
 
     return {
       roomCode,
@@ -39,8 +39,8 @@ class RoomManager {
     };
   }
 
-  joinRoom(ws, roomCode, nickname) {
-    if (this.clients.has(ws)) {
+  joinRoom(socket, roomCode, nickname) {
+    if (this.clients.has(socket)) {
       return { error: { code: 'ALREADY_IN_ROOM', message: 'Already in a room' } };
     }
 
@@ -57,7 +57,7 @@ class RoomManager {
     room.members.set(memberId, member);
     room.lastActivityAt = Date.now();
 
-    this.clients.set(ws, { roomCode, memberId });
+    this.clients.set(socket, { roomCode, memberId });
 
     return {
       roomCode,
@@ -67,13 +67,13 @@ class RoomManager {
     };
   }
 
-  leaveRoom(ws) {
-    const client = this.clients.get(ws);
+  leaveRoom(socket) {
+    const client = this.clients.get(socket);
     if (!client) return null;
 
     const { roomCode, memberId } = client;
     const room = this.rooms.get(roomCode);
-    this.clients.delete(ws);
+    this.clients.delete(socket);
 
     if (!room) return null;
 
@@ -94,33 +94,27 @@ class RoomManager {
     return { roomCode, memberId, wasHost: false, newHostId: null, roomEmpty: false };
   }
 
-  broadcast(roomCode, message, excludeWs) {
+  broadcast(roomCode, message, excludeSocket) {
     const room = this.rooms.get(roomCode);
     if (!room) return;
 
     const data = JSON.stringify(message);
-    for (const [ws, client] of this.clients) {
-      if (client.roomCode === roomCode && ws !== excludeWs && ws.readyState === 1) {
-        ws.send(data);
+    for (const [socket, client] of this.clients) {
+      if (client.roomCode === roomCode && socket !== excludeSocket && socket.readyState === 1) {
+        try { socket.send(data); } catch {}
       }
     }
   }
 
-  getRoomMembers(roomCode) {
-    const room = this.rooms.get(roomCode);
-    if (!room) return [];
-    return this._serializeMembers(room);
-  }
-
-  isHost(ws) {
-    const client = this.clients.get(ws);
+  isHost(socket) {
+    const client = this.clients.get(socket);
     if (!client) return false;
     const room = this.rooms.get(client.roomCode);
     return room && room.hostId === client.memberId;
   }
 
-  getClientInfo(ws) {
-    return this.clients.get(ws) || null;
+  getClientInfo(socket) {
+    return this.clients.get(socket) || null;
   }
 
   touchRoom(roomCode) {
@@ -132,8 +126,11 @@ class RoomManager {
     const now = Date.now();
     for (const [code, room] of this.rooms) {
       if (now - room.lastActivityAt > config.roomTTL) {
-        for (const [ws, client] of this.clients) {
-          if (client.roomCode === code) this.clients.delete(ws);
+        for (const [sock, client] of this.clients) {
+          if (client.roomCode === code) {
+            try { sock.close(); } catch {}
+            this.clients.delete(sock);
+          }
         }
         this.rooms.delete(code);
       }
@@ -172,5 +169,3 @@ class RoomManager {
     }));
   }
 }
-
-module.exports = RoomManager;
