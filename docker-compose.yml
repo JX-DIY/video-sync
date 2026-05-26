@@ -1,0 +1,10 @@
+services:
+  video-sync-server:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - MAX_ROOMS=500
+      - ROOM_TTL=3600
+    restart: unless-stopped

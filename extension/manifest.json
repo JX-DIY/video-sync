@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "Video Sync - 跨设备视频同步",
+  "version": "1.0.0",
+  "description": "实时同步多设备视频播放进度，支持任意网页视频、YouTube、Bilibili",
+"permissions": ["storage", "alarms", "scripting"],
+  "host_permissions": ["*://*/*"],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*/*"],
+      "js": [
+        "content/platform/generic.js",
+        "content/platform/youtube.js",
+        "content/platform/bilibili.js",
+        "content/platform-detector.js",
+        "content/video-finder.js",
+        "content/event-capturer.js",
+        "content/video-controller.js",
+        "content/content-script.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_title": "Video Sync",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  }
+}

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Sync</title>
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <span class="logo">Video Sync</span>
+    <span class="subtitle">跨设备同步</span>
+  </div>
+
+  <div id="view-disconnected" class="view active">
+    <div class="status-badge disconnected">未连接</div>
+    <button id="btn-create" class="btn primary">创建房间</button>
+    <div class="divider"><span>或</span></div>
+    <div class="join-row">
+      <input id="input-code" type="text" maxlength="4" placeholder="房间码" autocomplete="off">
+      <button id="btn-join" class="btn secondary">加入</button>
+    </div>
+    <div class="error-msg" id="error-msg"></div>
+  </div>
+
+  <div id="view-connected" class="view">
+    <div class="status-badge connected" id="status-badge">已连接</div>
+    <div class="room-info">
+      <span class="label">房间</span>
+      <span class="room-code" id="room-code">----</span>
+      <span class="role" id="role-tag">主机</span>
+    </div>
+    <div class="section">
+      <div class="section-title">成员 (<span id="member-count">0</span>)</div>
+      <ul id="member-list"></ul>
+    </div>
+    <div class="section">
+      <div class="section-title">视频状态</div>
+      <div id="video-status" class="video-status">检测中...</div>
+    </div>
+    <button id="btn-leave" class="btn danger">离开房间</button>
+  </div>
+
+  <div class="donate">
+    <button id="btn-donate" class="donate-toggle">☕ 打赏</button>
+    <div id="donate-panel" class="donate-panel">
+      <div class="donate-item">
+        <img src="../icons/donate-wechat.png" alt="微信">
+        <span>微信</span>
+      </div>
+      <div class="donate-item">
+        <img src="../icons/donate-alipay.png" alt="支付宝">
+        <span>支付宝</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="server-settings">
+    <input id="input-server" type="text" placeholder="ws://localhost:3000/ws">
+    <button id="btn-save-server" class="btn-save">保存</button>
+  </div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
